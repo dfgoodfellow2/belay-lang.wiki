@@ -87,6 +87,7 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [The Net Capability (NET arc) — design note (2026-12-05)](AUDITS/net-capability-design) — `AUDITS/net-capability-design.md`
 * [The Numeric Tier (NT arc) — design note (2026-12-04)](AUDITS/numeric-tier-design) — `AUDITS/numeric-tier-design.md`
 * [Belay Monthly Onboarding Test — RECORD](AUDITS/onboarding-2026-12-19) — `AUDITS/onboarding-2026-12-19.md`
+* [Onboarding Test #2 — Public Surface — RECORD](AUDITS/onboarding-2026-12-20) — `AUDITS/onboarding-2026-12-20.md`
 * [The pack-ecosystem thread — verbs and pins now, code libraries recorded](AUDITS/pack-ecosystem-design) — `AUDITS/pack-ecosystem-design.md`
 * [The pack ecosystem, redesigned — one pack kind, content-addressed, under the construct](AUDITS/pack-ecosystem-redesign) — `AUDITS/pack-ecosystem-redesign.md`
 * [Pass 10 — consolidated register (surfaces landed since pass 9's remediation)](AUDITS/pass10-a-consolidated) — `AUDITS/pass10-a-consolidated.md`
