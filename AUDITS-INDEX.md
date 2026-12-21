@@ -16,6 +16,7 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [C-3: The Compiled Serve Tier — Design Note (DRAFT)](AUDITS/c3-serve-design) — `AUDITS/c3-serve-design.md`
 * [Composite Keys (R3d) — design note (2026-12-05)](AUDITS/composite-keys-design) — `AUDITS/composite-keys-design.md`
 * [Belay `.redteam` Consolidation Map](AUDITS/consolidation-map) — `AUDITS/consolidation-map.md`
+* [Design — the JSON-body-binder catch-up](AUDITS/design-body-binder-catchup) — `AUDITS/design-body-binder-catchup.md`
 * [C-Parity Arc — Design Note](AUDITS/design-c-parity-arc) — `AUDITS/design-c-parity-arc.md`
 * [Pack format + htmx pack — design note (2026-12-19)](AUDITS/design-pack-format) — `AUDITS/design-pack-format.md`
 * [SQLite-and-Postgres engine-pack — implementable spec (2026-12-20)](AUDITS/design-sqlite-postgres-spec) — `AUDITS/design-sqlite-postgres-spec.md`
