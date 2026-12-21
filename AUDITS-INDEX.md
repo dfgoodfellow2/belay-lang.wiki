@@ -16,6 +16,7 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [C-3: The Compiled Serve Tier — Design Note (DRAFT)](AUDITS/c3-serve-design) — `AUDITS/c3-serve-design.md`
 * [Composite Keys (R3d) — design note (2026-12-05)](AUDITS/composite-keys-design) — `AUDITS/composite-keys-design.md`
 * [Belay `.redteam` Consolidation Map](AUDITS/consolidation-map) — `AUDITS/consolidation-map.md`
+* [C-Parity Arc — Design Note](AUDITS/design-c-parity-arc) — `AUDITS/design-c-parity-arc.md`
 * [Pack format + htmx pack — design note (2026-12-19)](AUDITS/design-pack-format) — `AUDITS/design-pack-format.md`
 * [SQLite-and-Postgres engine-pack — implementable spec (2026-12-20)](AUDITS/design-sqlite-postgres-spec) — `AUDITS/design-sqlite-postgres-spec.md`
 * [The Ergonomics Arc — design note (2026-12-04)](AUDITS/ergonomics-arc-design) — `AUDITS/ergonomics-arc-design.md`
@@ -124,4 +125,8 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 
 * [Red-team fixture corpus (raw attack probes)](AUDITS/fixtures/README) — `AUDITS/fixtures/README.md`
 * [w5-1 — the policy/audit resolver repo-root exemption](AUDITS/fixtures/waves/w5-1/README) — `AUDITS/fixtures/waves/w5-1/README.md`
+
+## p12
+
+* [.redteam/p12 — the pass-12 probe archive](AUDITS/p12/README) — `AUDITS/p12/README.md`
 
