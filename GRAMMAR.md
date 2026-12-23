@@ -4360,6 +4360,19 @@ db: go.sqlite (sqlite foreign, persistent) backend sqlite, file ./data/app.sqlit
 Row{id: 1, name: "Ritchie", owner: .s1, school: .sch1, tag: .gamma, value: 909}
 ```
 
+**The store is create-empty (storage-generalization §8.5, landed I5).** Declare
+is DDL-from-metadata and nothing else: the wire's `declare` op
+(`internal/dbproto`'s `OpDeclare`) carries the schema metadata — the table's
+name and typed fields — and the child emits idempotent `CREATE TABLE IF NOT
+EXISTS` DDL from it. There is no demo table, no hidden seed, no init-time rows:
+a fresh mapped store holds exactly the rows the app has written. The row above
+exists because the app wrote it first — through `belay new --seed`'s demo seed
+route or through an insert route of its own, both ordinary Belay writes through
+the real identity/write path. A store no app has written reads as the honest
+missing (`LookupError.missing`), never a demo row: **the only seeding is app
+source.** (The sandbox tier keeps its deterministic demo fixture — language
+behavior; the child tier is create-empty by design.)
+
 **The seam.** `interp.RowStore` is the interface the gym holds. It owns the
 nine verbs (`row`, `rows`, `count`, `rows_for`, `count_for`, `row_for`,
 `insert_for`, `update_for`, `delete_for`) and the scope semantics with them:
@@ -4529,8 +4542,13 @@ door. The full audit surface and the deployment checklist are in
 `docs/DATA-PLANE-AUDIT.md`.
 
 **Multi-dialect position: the Postgres engine is landed (pack-ization
-increments 1–7).** SQLite is the bundled default engine; Postgres is the
-pack-shipped alternative behind the same `RowStore` protocol. The verbs stay
+increments 1–7).** SQLite is the bundled **reference** engine (`belay-db` the
+reference child); Postgres is the pack-shipped alternative behind the same
+`RowStore` protocol — and there is **no default engine** (storage-
+generalization ruling 6): a db foreign the program actually *maps* must declare
+its engine with the `engine:` clause, and one with no clause refuses at the
+run/serve doors with `E_ENGINE_UNDECLARED` before any child spawns (the corpus
+record `testdata/redteam/st2_engine_undeclared/` pins the refusal). The verbs stay
 the language surface — nothing above the seam changes when the engine does.
 The full story:
 
@@ -4573,13 +4591,20 @@ The full story:
    expected dialect-specific field, the child-side `sql` diagnostic text, is
    deleted before compare).
 
-4. **The shared-table model.** One `students` table carries `owner` and
-   `school` scope columns beside a JSONB `fields` column — the scope is a
-   filter over rows, not a namespace, and the anti-oracle is a predicate, so
-   the RowStore parity matrix is meaningful byte-for-byte. The child owns the
-   DDL idempotently at init (the `ensureCreatedAt` idiom, no migrations
-   framework); the child's `binary_sha256` pin is the trust boundary for a
-   schema, because the child is the only process that sees SQL.
+4. **The shared-table model, DDL from the declare op.** One table carries the
+   `owner` and `school` scope columns beside a JSONB `fields` column — the
+   scope is a filter over rows, not a namespace, and the anti-oracle is a
+   predicate, so the RowStore parity matrix is meaningful byte-for-byte. The
+   child owns the DDL idempotently, and the ONLY DDL path is the declare op:
+   the wire's `declare` (`OpDeclare`) carries the `SchemaMeta` — table name +
+   typed fields — and the child emits `CREATE TABLE IF NOT EXISTS` from it
+   (the `ensureCreatedAt` idiom, no migrations framework). The child's table
+   registry starts EMPTY at startup, and its allowlist refuses any op naming a
+   table no declare op named (the child-side face of declare-first). A
+   declared table starts EMPTY — no demo rows, no seed: declare is
+   create-empty, and the only seeding is app source (§8.5). The child's
+   `binary_sha256` pin is the trust boundary for a schema, because the child
+   is the only process that sees SQL.
 
 5. **The DSN is a sealed-store secret, not a flag.** The connection string is
    a `Secret<String>` under the fixed, engine-derived name **`postgres.dsn`**,
@@ -4603,7 +4628,99 @@ The full story:
 
    Never a silent fallback to the sqlite child.
 
-6. **The pool is sized for resilience under the serialized v1 serve, and the
+6. **The store seals its fields at rest (storage-generalization §9, I6).**
+   A **mapped** engine's child seals every row's `fields` blob with
+   XChaCha20-Poly1305 before it touches the file, and opens it before any
+   `fill*` runs — so every verdict a route answers is the PLAINTEXT value,
+   byte-identical to the unsealed tier (the parity harness verifies it live).
+   Sealing is the **default**; the opt-out is the bare word `plain` on the
+   engine clause, part of the audited declaration:
+
+   ```belay
+   foreign trusted go.sqlite
+     (op: String) -> Row
+     engine: go.sqlite plain
+   ```
+
+   A `plain` word is accepted only attached to an engine clause — a stray
+   `plain` on a non-engine foreign is a targeted parse refusal. There is no
+   per-table opt-out: all of a store's tables are sealed or none (one audited
+   path; the mis-declaration failure mode — passwords on disk in the clear —
+   stays refused). The seal key is the fixed secret **`db.key`**,
+   auto-generated into the unlocked `.belay-secrets` store on the first
+   sealed use (the `postgres.dsn` pattern: provisioning through the store,
+   never argv, never the wire, never logged), with the optional
+   `db.key.prev` carrying the previous era for the dual-era read window
+   (read current + previous, write current; rotation is a deployment-run
+   re-encrypt, no online rotation in v1). The key rides spawn env
+   `BELAY_DB_SEAL_KEY` / `BELAY_DB_SEAL_KEY_PREV`, and the declared `plain`
+   opt-out rides `BELAY_DB_SEAL=plain`. The delivered-mode contract is
+   fail-closed: the child's at-rest mode comes ONLY from its delivered
+   configuration — a child started with neither the marker nor a key refuses
+   loudly at startup (a missing delivery must never become a silent
+   plaintext store), and a sealed row meeting a plaintext child (or a blob
+   that fails to unseal under the loaded key) is a loud canary refusal,
+   never silent garbage. A pre-I6 unsealed
+   database still reads under sealed mode — its rows were already plaintext
+   at rest; the row's next write seals it. A **locked** secrets store behind
+   a sealed db is unreadable BY DESIGN: the doors refuse with
+   `E_SECRET_MISSING` naming `belay secrets init`, never a plaintext
+   fallback. (The scaffold states the mode in its emitted declaration; an
+   explicit `sealed` word on the engine clause is the recorded follow-up —
+   the grammar does not yet accept it.)
+
+   **The `Secret<String>` field layer (storage-generalization §9.2.3, I7).**
+   A `rows` schema may declare a field of exactly `Secret<String>` — the only
+   Secret shape the layer defines (`Secret<Int>`, a container inner, or a
+   union carrying a Secret alternative is `E_TYPE` at the declaration, never
+   a silently plain-sealed field). The memberwise record constructor is the
+   db seam: the app's own plaintext — a clean `String` — flows into the field
+   with no widening and no laundering, and the 4-tag wire vocabulary is
+   unchanged (the field rides the `s` tag plus the per-field `Secrecy` flag
+   on the declare channel). The anti-oracle stays closed at the seam: an
+   already-restricted `secrets.NAME` value NEVER flows into the field
+   (`E_SECRET_LEAK` — a restricted value would ride the wire into the child
+   process).
+
+   **Per-field envelopes; the fields-only mode.** The child envelopes each
+   Secret field with its own era-tagged AEAD envelope INSIDE the fields
+   blob, FIRST, before the whole-blob seal — field-envelope ALWAYS, blob-seal
+   unless `plain`: ciphertext survives the engine-level opt-out (the owner's
+   ruling — an opted-out store is a cheaper store, never a leakier one).
+   Field envelopes are AEAD under the same db key over a distinct AAD domain
+   — `belay-db-seal-field/v1 <table>.<field>`, against the blob seal's
+   `belay-db-seal/v1 <table>` — so the two layers share no associated-data
+   space and a ciphertext spliced across layers cannot open. `plain` WITH a delivered key
+   is the **fields-only mode**: blob sealing off, Secret fields still
+   enveloped (the interpreter delivers the `plain` marker AND the key
+   together; the both-set shape is a child that starts and serves).
+   `plain` without a key stays legal only for a no-secret schema — a
+   secret-bearing schema arriving with neither is refused at declare, before
+   the table registers, rather than silently storing plaintext.
+
+   **No echo.** A Secret field read back wraps as the opaque runtime value:
+   every render path sees `secret(<Schema>.<field>)` and never the stored
+   value — print, diagnostics, the final value, JSON. The at-rest half is
+   the envelope; the read-back half is the wrap; both are pinned (the
+   children's seal tests carry the stored-byte evidence, and the corpus's
+   `db_secret_*` fixtures carry the program-facing half).
+
+   **The advisory lint.** A plain `String` field whose name normalizes to the
+   closed trigger list — `password`, `passwd`, `userpassword`, `username`,
+   `email`, `token`, `accesstoken`, `secret`, `apikey`, `privatekey` —
+   records a green, exit-neutral advisory claim suggesting `Secret<String>`:
+
+   ```text
+   field `password` is plain `String`; a name in the advisory trigger list
+   suggests `Secret<String>` — advisory only
+   ```
+
+   Advisory only: the lint never refuses and changes no exit code, and a
+   Secret-declared field never emits one (the type already spoke). Name
+   lists are incomplete and fail silently, so the lint teaches and never
+   protects — the type is the mechanism.
+
+7. **The pool is sized for resilience under the serialized v1 serve, and the
    concurrency rider is recorded.** `belay-db-pg` serves through a small
    bounded `pgxpool` (MaxConns 4, MinConns 1, MaxConnLifetime 30m,
    MaxConnIdleTime 5m, HealthCheckPeriod 1m) so a dropped or server-restarted
@@ -5013,6 +5130,25 @@ Principal<Student, Write> # the handler's write authority
   on a read scope is `E_SCOPE`.
 - `identity.verify_csrf(session, token)` returns
   `Result<Session<R, Write>, AuthError>`; a mismatch is `AuthError.csrf`.
+- **Session variance at the identity-method dispatch (the storage-arc I5
+  amendment).** The identity methods (`login`/`bind`/`principal`/`logout`/
+  `verify_csrf`) accept a session argument of ANY `Session<State>`: at that
+  dispatch the checker skips the exact-state flow check when both sides are
+  Session-headed. The runtime always accepted this — `argSession` binds any
+  `SessionValue`, the route binder treats the declared state as a static
+  contract on what the body may do (the store still owns the role), and the
+  compiled tier's `verify_csrf` checks only the session tag + token — so the
+  checker being stricter than the runtime was an inconsistency, struck
+  2026-12-22. The reason the rule must exist: the elevation idiom
+  (`public` route + `Session<Guest>` + `IdentityCapability` + `verify_csrf`,
+  the login-template shape) needs a session that the route's declared state
+  does not pin — a `Session<Guest>` route parameter binds the LIVE session when
+  the cookie resolved. This is variance for the identity session parameter
+  ONLY, not general session covariance: a non-Session argument is still
+  `E_TYPE`, and route params / let boundaries elsewhere still flow-check exact
+  states. Pinned by `check/identity_test.go`'s
+  `TestVerifyCsrfAcceptsAnySessionState` /
+  `TestIdentitySessionArgumentStillRefusesNonSession`.
 - The write bit is the CSRF-relevant authority: a state-changing handler cannot
   obtain write authority without the core's transition.
 

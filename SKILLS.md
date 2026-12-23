@@ -265,6 +265,16 @@ constructor, so a program can read, update, or delete a row but cannot fabricate
 one. Empty sets are decided, not inherited: `sum` and `count` are `0`,
 `avg`/`min`/`max` are `err(LookupError.empty)`.
 
+**Where the rows come from.** The `demo` world answers through the sandboxed
+gym, whose declared tables carry a deterministic fixture so a snippet runs
+without a store. A production store is a declared `foreign trusted` with an
+`engine:` clause (`go.sqlite`, `go.postgres`) mapped at the run door, and its
+declared tables start **empty** — declare is create-empty, never a demo load.
+The only seeding is app source: `belay new --seed` appends a demo seed route
+whose inserts are ordinary Belay writes through the real identity path, and any
+other row is one your own route inserted. A fresh store therefore answers `0`
+to `count()` until the app has written; that is the honest empty, not a bug.
+
 ```belay
 role Student
 scope Student(id: Int) for Student
@@ -296,6 +306,20 @@ named kernel forms are for primitives, and the spine's `clamp_mastery` is the
 worked example). The List pair `xs.min()`/`xs.max()` is the same generalized
 Ordered result; an empty list is `err(LookupError.empty)`. The scoped field
 aggregate `min(.field)`/`max(.field)` remains Int-valued.
+
+**Secret fields.** A `rows` schema may declare a field of exactly
+`Secret<String>` (any other Secret shape is `E_TYPE` at the declaration). The
+memberwise constructor takes the app's own plaintext for that field — a clean
+`String` flows in with no widening — and the store envelopes the field
+individually at rest, even under the engine declaration's `plain` opt-out
+(`plain` with a key is the fields-only mode: blob sealing off, Secret fields
+still sealed). The anti-oracle holds at the seam: a `secrets.NAME` value never
+flows into a Secret field (`E_SECRET_LEAK`), and a stored Secret field read
+back renders as the opaque `secret(<Schema>.<field>)` on every path — print,
+diagnostics, JSON — never the stored value. A sensitive-looking plain `String`
+field name (password, username, token, and kin — a closed trigger list) earns a
+green, exit-neutral advisory suggesting `Secret<String>`; the advisory never
+refuses. The type is the mechanism.
 
 ## 4. Iteration: bounded loops, aggregates for values
 

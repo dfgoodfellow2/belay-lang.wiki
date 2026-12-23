@@ -1,1 +1,1 @@
-Generated from 75dafee at 2026-12-22T20:01:46Z — this wiki is a projection; edit the repository, never this shadow.
+Generated from b036f27 at 2026-12-23T03:07:40Z — this wiki is a projection; edit the repository, never this shadow.
