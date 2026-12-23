@@ -18,9 +18,11 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [Belay `.redteam` Consolidation Map](AUDITS/consolidation-map) — `AUDITS/consolidation-map.md`
 * [Design — the JSON-body-binder catch-up](AUDITS/design-body-binder-catchup) — `AUDITS/design-body-binder-catchup.md`
 * [C-Parity Arc — Design Note](AUDITS/design-c-parity-arc) — `AUDITS/design-c-parity-arc.md`
+* [The C-vs-interpreter capability audit](AUDITS/design-c-parity-audit) — `AUDITS/design-c-parity-audit.md`
 * [Pack format + htmx pack — design note (2026-12-19)](AUDITS/design-pack-format) — `AUDITS/design-pack-format.md`
 * [SQLite-and-Postgres engine-pack — implementable spec (2026-12-20)](AUDITS/design-sqlite-postgres-spec) — `AUDITS/design-sqlite-postgres-spec.md`
 * [Design — the storage-generalization arc: rows schemas become real tables](AUDITS/design-storage-generalization) — `AUDITS/design-storage-generalization.md`
+* [Design — tenancy kinds: agnostic or extensible (RFC)](AUDITS/design-tenancy-kinds) — `AUDITS/design-tenancy-kinds.md`
 * [The Ergonomics Arc — design note (2026-12-04)](AUDITS/ergonomics-arc-design) — `AUDITS/ergonomics-arc-design.md`
 * [Pass 11, Lane A — the auth story (AP-1..4) + the pass-10 fix-batch verification](AUDITS/findings-auth-pass11) — `AUDITS/findings-auth-pass11.md`
 * [Beam agent review — Belay repository (`b6bae57`)](AUDITS/findings-beam-agent-review-2026-11-28) — `AUDITS/findings-beam-agent-review-2026-11-28.md`
