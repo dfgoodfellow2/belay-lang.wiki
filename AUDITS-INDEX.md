@@ -19,6 +19,7 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [Design — the JSON-body-binder catch-up](AUDITS/design-body-binder-catchup) — `AUDITS/design-body-binder-catchup.md`
 * [C-Parity Arc — Design Note](AUDITS/design-c-parity-arc) — `AUDITS/design-c-parity-arc.md`
 * [The C-vs-interpreter capability audit](AUDITS/design-c-parity-audit) — `AUDITS/design-c-parity-audit.md`
+* [Design — the concurrency arc: per-request concurrency and the language](AUDITS/design-concurrency) — `AUDITS/design-concurrency.md`
 * [Pack format + htmx pack — design note (2026-12-19)](AUDITS/design-pack-format) — `AUDITS/design-pack-format.md`
 * [SQLite-and-Postgres engine-pack — implementable spec (2026-12-20)](AUDITS/design-sqlite-postgres-spec) — `AUDITS/design-sqlite-postgres-spec.md`
 * [Design — the storage-generalization arc: rows schemas become real tables](AUDITS/design-storage-generalization) — `AUDITS/design-storage-generalization.md`
