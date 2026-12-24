@@ -38,6 +38,7 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [Red-team findings: spec/implementation review (Belay M18b–M20)](AUDITS/findings-impl-kimi-k2.7-code) — `AUDITS/findings-impl-kimi-k2.7-code.md`
 * [Wave-5 implementation-level red-team findings — slot 4](AUDITS/findings-impl-kimi-k27-code-wave5) — `AUDITS/findings-impl-kimi-k27-code-wave5.md`
 * [Infrastructure finding: the scrub-gate, the identity-audit, and the recovered recipe](AUDITS/findings-infra-scrub-gate) — `AUDITS/findings-infra-scrub-gate.md`
+* [Findings — language surface limits from a real consumer (agnostic)](AUDITS/findings-language-surface-limits-2026-12-24) — `AUDITS/findings-language-surface-limits-2026-12-24.md`
 * [Pass 11 — Lane B: the NET arc (the kernel net capability + the audited foreign + the pack)](AUDITS/findings-net-pass11) — `AUDITS/findings-net-pass11.md`
 * [Philosophy-drift audit — pass 13 (2026-12-19)](AUDITS/findings-philosophy-pass13) — `AUDITS/findings-philosophy-pass13.md`
 * [Belay repository exploration — `b6bae57`](AUDITS/findings-repo-exploration-2026-11-28) — `AUDITS/findings-repo-exploration-2026-11-28.md`
