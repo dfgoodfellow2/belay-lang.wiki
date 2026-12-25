@@ -21,6 +21,7 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [The C-vs-interpreter capability audit](AUDITS/design-c-parity-audit) — `AUDITS/design-c-parity-audit.md`
 * [Design — the concurrency arc: per-request concurrency and the language](AUDITS/design-concurrency) — `AUDITS/design-concurrency.md`
 * [Pack format + htmx pack — design note (2026-12-19)](AUDITS/design-pack-format) — `AUDITS/design-pack-format.md`
+* [Design — the record-surface arc: bulk, nullable, keyed mutation, the pack-SQL seam](AUDITS/design-record-surface) — `AUDITS/design-record-surface.md`
 * [SQLite-and-Postgres engine-pack — implementable spec (2026-12-20)](AUDITS/design-sqlite-postgres-spec) — `AUDITS/design-sqlite-postgres-spec.md`
 * [Design — the storage-generalization arc: rows schemas become real tables](AUDITS/design-storage-generalization) — `AUDITS/design-storage-generalization.md`
 * [Design — tenancy kinds: agnostic or extensible (RFC)](AUDITS/design-tenancy-kinds) — `AUDITS/design-tenancy-kinds.md`
@@ -120,6 +121,7 @@ Every `.redteam/**/*.md` page, labelled by its first `#` heading; generated at s
 * [The Transport Arc — JSON request binding and a typed response surface](AUDITS/transport-arc-design) — `AUDITS/transport-arc-design.md`
 * [The Trust Arc — attesting grants and scopes](AUDITS/trust-arc-design) — `AUDITS/trust-arc-design.md`
 * [Typed Foreigns with Taint Flow (TF arc) — design note (2026-12-04)](AUDITS/typed-foreigns-design) — `AUDITS/typed-foreigns-design.md`
+* [Verification concerns — surfaced by the first consumer (the records-indexer)](AUDITS/verification-concerns) — `AUDITS/verification-concerns.md`
 
 ## dissent
 
